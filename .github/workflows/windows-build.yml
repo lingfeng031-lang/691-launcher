@@ -6,6 +6,7 @@ on:
     branches: [ main, master ]
     paths:
       - '691-Admin/**'
+      - '691-Launcher-v1.2.2-GitHub-Cloud-Build.zip'
       - '.github/workflows/windows-build.yml'
 
 permissions:
@@ -18,6 +19,17 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Extract uploaded source archive
+        shell: pwsh
+        run: |
+          if (-not (Test-Path '691-Launcher-v1.2.2-GitHub-Cloud-Build.zip')) {
+            throw 'Source archive not found in repository root.'
+          }
+          Expand-Archive -LiteralPath '691-Launcher-v1.2.2-GitHub-Cloud-Build.zip' -DestinationPath '.' -Force
+          if (-not (Test-Path '691-Admin/Build/Publish.cmd')) {
+            throw 'Expected 691-Admin/Build/Publish.cmd after extraction. Check archive folder layout.'
+          }
 
       - name: Setup .NET 8 SDK
         uses: actions/setup-dotnet@v4
